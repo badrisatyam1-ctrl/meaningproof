@@ -1,0 +1,23 @@
+select
+  case_id,
+  json_extract_string(txt, '$.product_id')                              as product_id,
+  json_extract_string(txt, '$.gtin')                                    as gtin,
+  try_cast(json_extract_string(txt, '$.net_weight_g')   as decimal(24,6)) as net_weight_g,
+  try_cast(json_extract_string(txt, '$.gross_weight_g') as decimal(24,6)) as gross_weight_g,
+  try_cast(json_extract_string(txt, '$.width_cm')       as decimal(24,6)) as width_cm,
+  json_extract_string(txt, '$.case_quantity')                           as case_quantity,
+  json_extract_string(txt, '$.category_code')                           as category_code,
+  coalesce(json_type(txt, '$.product_id'), 'MISSING')     as product_id_jtype,
+  coalesce(json_type(txt, '$.gtin'), 'MISSING')           as gtin_jtype,
+  coalesce(json_type(txt, '$.net_weight_g'), 'MISSING')   as net_weight_g_jtype,
+  coalesce(json_type(txt, '$.gross_weight_g'), 'MISSING') as gross_weight_g_jtype,
+  coalesce(json_type(txt, '$.width_cm'), 'MISSING')       as width_cm_jtype,
+  coalesce(json_type(txt, '$.case_quantity'), 'MISSING')  as case_quantity_jtype,
+  coalesce(json_type(txt, '$.category_code'), 'MISSING')  as category_code_jtype,
+  json_extract_string(txt, '$.net_weight_unit')   as net_weight_unit,
+  json_extract_string(txt, '$.gross_weight_unit') as gross_weight_unit,
+  json_extract_string(txt, '$.width_unit')        as width_unit,
+  regexp_full_match(coalesce(json_extract_string(txt, '$.net_weight_g'), ''),   '-?[0-9]{1,18}(\.[0-9]{1,6})?') as net_weight_g_wellformed,
+  regexp_full_match(coalesce(json_extract_string(txt, '$.gross_weight_g'), ''), '-?[0-9]{1,18}(\.[0-9]{1,6})?') as gross_weight_g_wellformed,
+  regexp_full_match(coalesce(json_extract_string(txt, '$.width_cm'), ''),       '-?[0-9]{1,18}(\.[0-9]{1,6})?') as width_cm_wellformed
+from {{ ref('tgt_docs_loadable') }}

@@ -9,4 +9,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - Versioning policy, component version registry and release policy.
 - Commit message policy and repository governance rules.
 
-No code, specification or schema has been published.
+- Rust workspace with `meaningproof-core` and `meaningproof-cli`: strict JSON parsing, exact decimals, identity, monetary and quantity rules, PASS/FAIL/INDETERMINATE/ERROR report, finance examples and tests.
+- Design note, competitive capability matrix, acceptance and pilot criteria, interview guide.
+
+- Supply-chain examples, use-case document, hand-written SQL and dbt-audit-helper comparison artifacts, interview findings template.
+
+### Added (public alpha preparation)
+- GitHub workflows (CI, security, CodeQL, release), Dependabot configuration, `deny.toml`, CODEOWNERS, issue and pull request templates, DCO check script.
+- GOVERNANCE.md, CODE_OF_CONDUCT.md, updated CONTRIBUTING.md and SECURITY.md, community guide, public testing program, AI research scope, architecture overview, GitHub settings checklist, release process in the release policy.
+- Rewritten README with explicit status tiers and limitations.
+
+### Added (architecture and documentation audit)
+- `docs/architecture/`: technology stack register, naming conventions, architecture diagrams, verification case catalogue, source-of-truth map and decision records ADR-0001 to ADR-0005 (newly adopted records of existing behavior, not historical decisions).
+- `docs/research/USE_CASE_CATALOG.md`.
+- `NOTICE` with the copyright notice; conduct reporting route in CODE_OF_CONDUCT.md.
+
+### Changed
+- Aggregation precedence is now FAIL, ERROR, INDETERMINATE, PASS (previously ERROR outranked FAIL). Reports gain `disclosure` and `summary`. Exit codes are unchanged.
+- Reports are redacted by default; `--include-values` discloses source, expected and target values.
+- Minimum supported Rust version is 1.88 (previously declared 1.80, which does not build).
+- Interview guide, pilot design and decision criteria rewritten for supply-chain product data.
+
+No specification has been published; no release exists.

@@ -11,6 +11,12 @@ __pycache__/
 *.pyc
 .venv/
 
+# Local analysis artifacts
+*.duckdb
+dbt_packages/
+dbt_target/
+dbt_logs/
+
 # Secrets and local config
 .env
 .env.*

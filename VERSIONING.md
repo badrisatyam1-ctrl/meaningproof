@@ -19,8 +19,12 @@ This table is the central registry. Each component's own manifest or specificati
 | Component | Type | Version | Status | Compatibility / dependencies |
 |---|---|---|---|---|
 | meaningproof (platform) | Platform | 0.1.0 | Baseline, no release | None defined |
+| meaningproof-core | Rust crate | 0.1.0 | In development | Implements contract 0.1.0 and report 0.1.0 |
+| meaningproof-cli | Rust crate (binary `meaningproof`) | 0.1.0 | In development | Depends on meaningproof-core 0.1.0 |
+| semantic contract format | Data format | 0.1.0 | Draft, unstable (MAJOR 0) | Defined in docs/design/MVP_CONTRACT_AND_REPORT.md |
+| verification report format | Data format | 0.1.0 | Draft, unstable (MAJOR 0) | Defined in docs/design/MVP_CONTRACT_AND_REPORT.md |
 
-No other component exists yet. Protocol, schemas, crates, SDKs and conformance suites will be registered at `0.1.0` when first created.
+No other component exists yet. Further components will be registered at `0.1.0` when first created.
 
 ## Releases
 

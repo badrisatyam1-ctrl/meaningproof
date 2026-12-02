@@ -1,0 +1,95 @@
+# Source-of-truth documentation map
+
+One authoritative document per topic. Link to it; do not duplicate its content. When a document changes, update this map and all documents that link to it.
+
+| Topic | Authoritative document | Do not duplicate in |
+|---|---|---|
+| Project overview and status | `README.md` | All other files; link to README |
+| Architecture and module responsibilities | `docs/design/ARCHITECTURE_OVERVIEW.md` | README (summary only); link to this |
+| Architecture diagrams (Mermaid) | `docs/architecture/ARCHITECTURE_DIAGRAMS.md` | Link from ARCHITECTURE_OVERVIEW |
+| Technology stack and dependency register | `docs/architecture/TECHNOLOGY_STACK.md` | Anywhere else; always link here |
+| Naming conventions | `docs/architecture/NAMING_CONVENTIONS.md` | CONTRIBUTING (reference only); link here |
+| Architecture decision records | `docs/architecture/decisions/ADR-*.md` | Summarized in ARCHITECTURE_OVERVIEW; never duplicated |
+| Contract and report format specification | `docs/design/MVP_CONTRACT_AND_REPORT.md` | README (summary); link here |
+| Use-case taxonomy | `docs/research/USE_CASE_CATALOG.md` | SUPPLY_CHAIN_USE_CASE covers only SC domain in depth |
+| Supply-chain domain detail | `docs/validation/SUPPLY_CHAIN_USE_CASE.md` | Extends USE_CASE_CATALOG for SC domain |
+| Verification case catalogue | `docs/architecture/VERIFICATION_CASE_CATALOG.md` | Tests are the executable versions; this is the human-readable catalogue |
+| Competitive capability matrix | `docs/validation/COMPETITIVE_MATRIX.md` | Referenced from README |
+| Pilot design and decision criteria | `docs/validation/MVP_ACCEPTANCE_AND_PILOT.md` | Referenced from ROADMAP |
+| AI research scope | `docs/research/AI_SEMANTIC_VERIFICATION.md` | CONTRIBUTING (reference only) |
+| Public roadmap | `docs/ROADMAP.md` | README (summary only) |
+| Versioning policy and registry | `VERSIONING.md` | Referenced by CHANGELOG, RELEASE_POLICY |
+| Changelog | `CHANGELOG.md` | Each crate does not have its own (workspace CHANGELOG used) |
+| Release policy and process | `docs/RELEASE_POLICY.md` | Linked from VERSIONING |
+| Governance and authority | `GOVERNANCE.md` | README (summary); `docs/GOVERNANCE.md` covers internal rules |
+| Repository-level rules | `docs/GOVERNANCE.md` | Referenced by GOVERNANCE.md |
+| Contributing workflow | `CONTRIBUTING.md` | COMMUNITY_GUIDE (reference only) |
+| Community participation areas | `docs/community/COMMUNITY_GUIDE.md` | CONTRIBUTING (reference) |
+| Public testing program | `docs/community/TESTING_PROGRAM.md` | CONTRIBUTING (reference) |
+| Security policy | `SECURITY.md` | Linked from README, CONTRIBUTING |
+| Code of conduct | `CODE_OF_CONDUCT.md` | Linked from CONTRIBUTING, GOVERNANCE |
+| License | `LICENSE` | Linked from README |
+| GitHub settings (manual) | `docs/governance/GITHUB_SETTINGS_CHECKLIST.md` | GOVERNANCE.md references it |
+| Draft release notes | `docs/releases/DRAFT-public-alpha.md` | Internal only until publication |
+
+## Documents classified by publication category
+
+### PUBLIC (suitable for publication as-is or after conduct contact is set)
+
+| File | Notes |
+|---|---|
+| `README.md` | Accurate; conduct contact placeholder in CODE_OF_CONDUCT blocks publication |
+| `CONTRIBUTING.md` | Accurate |
+| `GOVERNANCE.md` | Accurate |
+| `CODE_OF_CONDUCT.md` | Requires conduct contact before publication |
+| `SECURITY.md` | Accurate |
+| `VERSIONING.md` | Accurate |
+| `CHANGELOG.md` | Accurate |
+| `LICENSE` | Requires copyright holder decision before publication |
+| `docs/ROADMAP.md` | Accurate |
+| `docs/RELEASE_POLICY.md` | Accurate |
+| `docs/GOVERNANCE.md` | Accurate |
+| `docs/design/ARCHITECTURE_OVERVIEW.md` | Accurate |
+| `docs/design/MVP_CONTRACT_AND_REPORT.md` | Accurate |
+| `docs/validation/SUPPLY_CHAIN_USE_CASE.md` | Accurate; clearly labels all data as synthetic |
+| `docs/validation/COMPETITIVE_MATRIX.md` | Accurate; evidence labels present; fairness caveats present |
+| `docs/community/COMMUNITY_GUIDE.md` | Accurate |
+| `docs/community/TESTING_PROGRAM.md` | Accurate |
+| `docs/research/AI_SEMANTIC_VERIFICATION.md` | Accurate; clearly labeled research only |
+| `docs/architecture/TECHNOLOGY_STACK.md` | New; accurate |
+| `docs/architecture/NAMING_CONVENTIONS.md` | New; accurate |
+| `docs/architecture/ARCHITECTURE_DIAGRAMS.md` | New; accurate |
+| `docs/architecture/SOURCE_OF_TRUTH_MAP.md` | New; this file |
+| `docs/architecture/VERIFICATION_CASE_CATALOG.md` | New; accurate |
+| `docs/architecture/decisions/ADR-*.md` | New; accurate |
+| `docs/research/USE_CASE_CATALOG.md` | New; accurate |
+| `examples/supply-chain/` | Synthetic data; accurate |
+| `examples/finance/` | Synthetic data; accurate |
+| `Cargo.toml`, `Cargo.lock`, `crates/` | Source code; accurate |
+| `deny.toml` | Build tool config; public |
+| `scripts/check-dco.sh` | CI script; public |
+| `.github/` (all files) | CI and community files; public |
+
+### PUBLIC, founder-operational (contain no secrets or findings; linked from the README or roadmap; the founder decides whether to publish)
+
+| File | Notes |
+|---|---|
+| `docs/validation/MVP_ACCEPTANCE_AND_PILOT.md` | Test integrity, pilot design, decision thresholds; linked from README |
+| `docs/validation/INTERVIEW_GUIDE.md`, `docs/validation/INTERVIEW_FINDINGS_TEMPLATE.md` | Templates only; no interviews exist. Completed findings must never be committed |
+| `docs/governance/GITHUB_SETTINGS_CHECKLIST.md` | Settings checklist; no secrets |
+
+### INTERNAL (operational / founder-private; must not be published)
+
+| File | Reason |
+|---|---|
+| `docs/releases/DRAFT-public-alpha.md` | Pre-release draft; publish only when release is authorized |
+
+### PRIVATE / RESTRICTED (never publish)
+
+Local, git-ignored tooling files are excluded by `.gitignore` and are not listed here (see docs/GOVERNANCE.md).
+
+| File | Reason |
+|---|---|
+| Any completed `INTERVIEW_FINDINGS_TEMPLATE.md` copies | Participant data; store outside the repository |
+
+No secrets, keys, tokens or personal data were found in any tracked file.

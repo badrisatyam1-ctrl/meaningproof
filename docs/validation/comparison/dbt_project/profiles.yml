@@ -1,0 +1,7 @@
+mp_compare:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /tmp/mp-compare/dbt_dev.duckdb
+      threads: 1

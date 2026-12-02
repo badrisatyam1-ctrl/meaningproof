@@ -1,0 +1,106 @@
+# MVP verifier: contract and report (version 0.1.0)
+
+Status: Implemented in `crates/meaningproof-core` (engine 0.1.0). Not a published specification. The format may change incompatibly while the major version is 0.
+
+## Scope
+
+A command-line verifier takes a source JSON document, a target JSON document and a semantic contract, and reports whether the target preserves what the contract declares. It runs locally, needs no network, database or key material, and is deterministic.
+
+Not implemented: signatures, fingerprints, proof bundles, Merkle structures, anchoring, UCUM, ISO 4217 registry checks, currency conversion, relationship rules, JSON Schema files for the contract, other languages.
+
+## Outcomes
+
+| Outcome | Meaning | CLI exit code |
+|---|---|---|
+| PASS | Every rule held. | 0 |
+| FAIL | At least one rule was violated. | 1 |
+| INDETERMINATE | A rule could not be decided (unsupported rule kind) and no rule failed. | 2 |
+| ERROR | The contract or an input is malformed, or a value is unusable. | 3 |
+
+### Aggregation policy
+
+Rule outcomes are never altered or dropped. The headline outcome is chosen by precedence `FAIL > ERROR > INDETERMINATE > PASS`:
+
+1. If any rule is FAIL, the headline is FAIL. A confirmed violation is not hidden by a rule that could not be evaluated.
+2. Otherwise, if any rule is ERROR, the headline is ERROR: verification is incomplete and no pass can be claimed.
+3. Otherwise, if any rule is INDETERMINATE, the headline is INDETERMINATE.
+4. Otherwise the headline is PASS.
+
+A malformed contract, an unsupported contract version, or a malformed or oversized input document stops verification before any rule runs: the headline is ERROR, `error` is set and `results` is empty. A contract with no rules is an ERROR, not a PASS.
+
+`summary` counts rules per outcome, so an integration can distinguish "FAIL with additional ERROR rules" (`summary.error > 0`) from "FAIL only". Integrations that must treat incomplete evaluation as fatal should check `summary.error` and `summary.indeterminate` as well as the headline.
+
+Rationale: the headline answers "is a violation proven?" first, then "can a pass be claimed?". Change from the earlier draft: previously ERROR outranked FAIL, so a rule with a malformed value could turn a proven violation into a headline ERROR. Exit codes are unchanged: 0 PASS, 1 FAIL, 2 INDETERMINATE, 3 ERROR. Exit code 64 is a usage error and 66 is an unreadable input file; neither produces a report.
+
+## Input handling (trust boundary)
+
+- Each input is limited in size (default 8 MiB, `--max-input-bytes`). Nesting depth is limited by the parser (128).
+- Input must be valid UTF-8 JSON. Duplicate object keys, including keys equal after escape decoding, are rejected.
+- JSON numbers must be integers within the 64-bit range. Fractions, exponents, `-0` and larger integers are rejected. Decimal quantities are written as JSON strings.
+- Decimal strings follow `-?(0|[1-9][0-9]*)(\.[0-9]+)?` and have at most 28 significant digits. Longer values are rejected, never rounded. Negative zero equals zero.
+- Contracts reject unknown members, unknown rule kinds, duplicate rule ids, invalid JSON Pointers (RFC 6901), more than 1000 rules, minor-unit exponents above 18 and rounding scales above 28.
+
+## Contract
+
+```json
+{
+  "format": "meaningproof.semantic-contract",
+  "version": "0.1.0",
+  "id": "example.finance.payment-minor-to-decimal",
+  "rules": [ ... ]
+}
+```
+
+Locations are JSON Pointers. A pointer that does not resolve means "absent"; an explicit `null` is a different state.
+
+| Rule kind | Checks | Status |
+|---|---|---|
+| `identity` | String or integer is byte-identical in source and target. No normalization. | Implemented |
+| `monetary` | Amount (minor units with declared exponent, or decimal) equals the target after the rounding policy; currency present in both, three uppercase ASCII letters, identical. No tolerance. | Implemented |
+| `quantity` | Declared unit labels match the data; `target = round(source * factor)` with a contract-supplied exact factor. | Implemented |
+| `currency_conversion`, `relationship` | Reserved. Always INDETERMINATE. | Reserved, not implemented |
+
+Rounding: `none` (default, exact equality), `half_even` or `half_up` with a `scale`.
+
+Presence (all kinds; `optional` and `nullable` default to false):
+
+| Source | Target | Result |
+|---|---|---|
+| value | value | rule evaluated |
+| absent | absent | PASS if `optional`, else FAIL |
+| null | null | PASS if `nullable`, else FAIL |
+| absent or value | the other state | FAIL (absent, unexpected value or null mismatch) |
+
+## Report
+
+Fields: `report_format`, `report_version`, `engine_version`, `contract` (id, version), `outcome`, `disclosure` (`redacted` or `full`), `summary` (counts per outcome), `error` (code, input, message, and `detail` in full disclosure; only for input-level errors), `results[]` (`rule_id`, `kind`, `outcome`, `code`, `message`, and in full disclosure `source_value`, `expected_target_value`, `target_value`, `detail`). Serialization order is fixed and the report contains no timestamps or host data, so equal inputs produce identical bytes. Reason codes are stable identifiers; messages are for people.
+
+## Disclosure and privacy
+
+Reports can contain business data, so the default is `redacted`. Library callers get the same default (`Options::default()`); the CLI requires `--include-values` for full disclosure.
+
+| Report content | Redacted (default) | Full |
+|---|---|---|
+| `source_value`, `expected_target_value`, `target_value` | omitted | included |
+| `detail` fields (unit labels or duplicate keys taken from the input) | omitted | included |
+| `message` | fixed text, contains no input-derived data | same |
+| rule ids, kinds, outcomes, reason codes, counts, contract id and version | included | included |
+| CLI stderr | file paths and usage messages only | same |
+
+Limitations: reason codes and rule ids still disclose which attribute failed and how; counts disclose how many rules failed. Contract content is treated as non-sensitive. Redaction removes values from the report only; it does not make the inputs anonymous, and it is not a claim of compliance with any privacy law. Full-disclosure reports must be handled like the source data. Both modes are deterministic.
+
+## Minimum supported Rust version
+
+1.88, declared in `Cargo.toml` as `rust-version`. Verified on 2026-12-02 by `cargo +1.88.0 test --locked` (55 tests passed) and by building with the stable toolchain. Rust 1.80, the previously declared value, fails: with the committed `Cargo.lock`, `toml_edit 0.25.21` (a build-time dependency) requires Cargo's `edition2024` feature, which Cargo 1.80 does not support. Dependency metadata states that the normal dependency tree needs at least 1.85; the test dependency `proptest 1.12.0` needs 1.88. Versions between 1.80 and 1.88 were not tested and are not claimed. No `rust-toolchain.toml` is used; developers choose their own toolchain at or above the minimum.
+
+## Known limitations
+
+- Quantity conversion factors are supplied by the contract author. The verifier does not check dimensional correctness or consult a unit registry. An established units implementation (UCUM) has not been integrated; this is an open decision, not a claim of unit-safety.
+- Currency codes are format-checked, not looked up in ISO 4217. Minor-unit exponents are declared in the contract, not derived from the currency.
+- Equal strings are compared byte-for-byte; visually identical Unicode strings with different code points do not match.
+- Only the first 28 significant digits are supported (library limit).
+- Correctness of the output depends on correctness of the contract. A report states what was checked, not that either document is true.
+
+## Proof boundary (designed, not implemented)
+
+The report is a pure value produced by the core with deterministic serialization. A later proof layer is expected to bind: contract fingerprint, source fingerprint, target fingerprint, the report bytes and signature metadata. That requires a canonicalization decision for the contract and input documents, which is undecided. No fingerprint or signature code exists.

@@ -1,0 +1,15 @@
+name: mp_compare
+version: "0.0.1"
+config-version: 2
+profile: mp_compare
+model-paths: ["models"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+packages-install-path: "/tmp/mp-compare/dbt_packages"
+target-path: "/tmp/mp-compare/dbt_target"
+log-path: "/tmp/mp-compare/dbt_logs"
+models:
+  mp_compare:
+    +materialized: table
+vars:
+  data_dir: "../../../../examples/supply-chain"
