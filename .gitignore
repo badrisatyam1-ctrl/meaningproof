@@ -22,3 +22,8 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+
+# Local tooling configuration (never tracked; case variants included)
+.[Cc][Ll][Aa][Uu][Dd][Ee]/
+[Cc][Ll][Aa][Uu][Dd][Ee]/
+[Cc][Ll][Aa][Uu][Dd][Ee].md

@@ -2,7 +2,7 @@
 
 ## Authorization
 
-No public release, package publication or change of repository visibility occurs without explicit authorization from the repository owner. The repository is currently private.
+No tag, public release, package publication or change of repository visibility occurs without explicit authorization from the repository owner. The repository is currently private.
 
 ## Release-readiness checklist
 
