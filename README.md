@@ -36,6 +36,9 @@ A hash, signature or blockchain anchor does not establish that the underlying da
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Versioning policy](VERSIONING.md)
+- [Release policy](docs/RELEASE_POLICY.md)
+- [Changelog](CHANGELOG.md)
 
 ## License
 
