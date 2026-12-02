@@ -24,6 +24,10 @@ Plan dependency: while the repository was private on a free personal account, Gi
 | 16 | Merge options | Squash or rebase merge; disallow merge commits if linear history is wanted; delete head branches on merge | Readable history | Settings > General |
 | 17 | Release attestations | Public repository (or a plan that supports them) | The release workflow's provenance step needs it | Release shows attestation; `gh attestation verify <file> --repo sachinkpal/meaningproof` |
 | 18 | Protected release reviewers | Owner only | No contributor can publish | Environment settings |
+| 19 | Labels used by issue templates | Create `needs-triage`, `protocol`, `test-case` (the templates apply them; they do not exist on 2026-12-02), or change the templates | Triage labels are silently missing otherwise | Settings > Labels |
+| 20 | Discussions and the issue template link | Either enable Discussions or remove the Discussions contact link from `.github/ISSUE_TEMPLATE/config.yml`; Discussions are disabled on 2026-12-02 | The contact link is broken otherwise | Issue chooser page |
+| 21 | Repository description and topics | Description must not claim a published protocol while none exists; add topics deliberately | Public statements must match the README | Repository home page |
+| 22 | Require actions pinned to full SHA; allowed actions set to selected | Enable after confirming current pins pass | Prevents unpinned actions entering through a pull request | Settings > Actions > General |
 
 CODEOWNERS (`.github/CODEOWNERS`) requests review automatically; it becomes mandatory only with item 4.
 
@@ -34,7 +38,7 @@ CODEOWNERS (`.github/CODEOWNERS`) requests review automatically; it becomes mand
 - Item 11: private vulnerability reporting enabled.
 - Item 12: secret scanning and push protection enabled.
 - Item 13: Dependabot security updates enabled (dependency graph and alerts: not verified, the token lacks a required scope).
-- Items 4 to 7, 10, 14, 16, 18: confirmed not configured (no ruleset, no branch protection, 0 tags, 0 environments, allowed actions "all", code scanning default setup not configured, merge commits allowed). See [the audit](../security/CI_CD_FORENSIC_AUDIT.md).
+- Items 4 to 7, 10, 14, 16, 18, 19, 20, 21, 22: confirmed not configured or not matching the recommendation (no ruleset, no branch protection, 0 tags, 0 environments, allowed actions "all", code scanning default setup not configured, merge commits allowed). See [the audit](../security/CI_CD_FORENSIC_AUDIT.md).
 
 Not verified: the other items. No workflow run result could be read through the API on 2026-12-02.
 

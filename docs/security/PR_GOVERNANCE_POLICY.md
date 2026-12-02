@@ -61,3 +61,61 @@ The reviewer of a fork pull request MUST apply the [reviewer checklist](CONTRIBU
 ## Exceptions and emergencies
 
 An emergency change to `main` (for example a broken required check) uses the owner bypass, is recorded in an issue within 24 hours, and is followed by a normal pull request correcting any bypassed requirement. This policy is changed only by a Class G pull request.
+
+## Review roles and the single-maintainer limit
+
+| Change area | Required review (role) | Holder today | Matching `CODEOWNERS` paths |
+|---|---|---|---|
+| Semantic verification rules; PASS, FAIL, INDETERMINATE, ERROR logic; exact decimal handling; identity and quantity semantics; aggregation precedence; reason codes | Core maintainer | Founder | `/crates/meaningproof-core/src/` |
+| Existing test expectations and fixtures | Core maintainer | Founder | `/crates/*/tests/`, `/examples/` |
+| Protocol specification, contract and report formats, public API compatibility | Protocol owner | Founder | `/docs/design/`, future `/protocol/` and `/conformance/` |
+| Dependency changes | Maintainer | Founder | `/Cargo.toml`, `/Cargo.lock`, `/deny.toml` |
+| CI/CD workflows and scripts | Security maintainer | Founder | `/.github/`, `/scripts/` |
+| Release workflow and release settings | Authorized release maintainer | Founder | `/.github/workflows/release.yml`, `/docs/RELEASE_POLICY.md`, `/docs/security/` |
+| Security policy and governance | Authorized maintainer | Founder | `/SECURITY.md`, `/GOVERNANCE.md`, `/docs/governance/` |
+
+Limitation, stated plainly: the project has one authorized maintainer. Every role above is held by the same person, so no review is independent of the author of the rules, tests and code, and GitHub does not allow that person to approve their own pull request. `CODEOWNERS` can name only GitHub users and teams; no teams exist and none are invented here. If a second maintainer is appointed (decision D-02 in the [risk register](SECURITY_RISK_REGISTER.md)), the role column maps to their username in `CODEOWNERS` and the approval count for Class D to G changes MAY rise to two. Until then, approvals from contributors do not satisfy the code-owner requirement and MUST NOT be presented as independent review.
+
+The current `CODEOWNERS` already lists these paths with a `*` catch-all. The only proposed edit (after approval, Class F) is to add comments naming the role for each block so the mapping above is visible in the file.
+
+## Title and commit convention (decision D-01)
+
+The project's commit format is `<Action> <specific subject>` without a trailing period ([CONTRIBUTING.md](../../CONTRIBUTING.md)). With squash merge the pull request title becomes the commit message, so pull request titles follow the same format. The change category (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `security`, `build`, `ci`, `chore`) is recorded as a checkbox in the template and as a label, not as a title prefix. Adopting Conventional Commit prefixes instead is a Class G decision; if chosen, `CONTRIBUTING.md` and the template change together. Documentation-only pull requests (Class A) need only the short form of the template and the required checks.
+
+## Proposed pull request template
+
+Proposal for `.github/PULL_REQUEST_TEMPLATE.md` after approval (Class F). It extends the current template with the questions every pull request must answer; sections marked "Class A: skip" can be left out for documentation-only changes.
+
+```markdown
+## Problem and reason
+What problem does this solve, and why is the change necessary? Link the issue.
+
+## Class and category
+Class (A to G, see docs/security/PR_GOVERNANCE_POLICY.md): 
+Category: feat / fix / docs / test / refactor / perf / security / build / ci / chore
+
+## Affected files and components
+
+## Impact declarations (Class A: skip)
+- Protocol or format behavior affected? yes / no
+- Semantic verification affected (outcomes, aggregation, reason or error codes, exit codes, decimal or JSON handling)? yes / no
+- Security impact (inputs, limits, disclosure, workflows, permissions)? none / describe
+- Architecture impact (new crate, boundary, dependency direction)? none / describe
+- New or changed dependency or action? no / yes, with reason, license, advisories
+- Backward compatibility or breaking change? none / describe and add a CHANGELOG entry
+
+## Tests and regression risk (Class A: skip)
+Tests added or changed; where expected results come from (rule or document cited); regression risks.
+
+## Documentation
+Documents updated, or why none is needed.
+
+## Verification performed
+Commands run and results. State what you did not run.
+
+## Declarations
+- [ ] Every commit has `Signed-off-by` (DCO)
+- [ ] No secrets, personal data, customer data or confidential material
+- [ ] No existing test or fixture expectation was weakened or changed without a written justification
+- [ ] I have the right to contribute this under Apache-2.0
+```

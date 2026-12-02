@@ -1,6 +1,6 @@
 # CI/CD and pull request forensic audit
 
-Status: audit report. Audited commit `27e2640` on `main`, 2026-12-02. Findings describe the state at that time. Recommendations are proposals (Designed); none is implemented. Companion documents: [PR governance policy](PR_GOVERNANCE_POLICY.md), [contribution security standard](CONTRIBUTION_SECURITY_STANDARD.md), [release security policy](RELEASE_SECURITY_POLICY.md). Settings are tracked in [the GitHub settings checklist](../governance/GITHUB_SETTINGS_CHECKLIST.md), which stays the single source for settings and their verification status.
+Status: audit report. First audited at commit `27e2640`, updated the same day after commit `7b6c3be` was pushed and the first workflow runs became readable. Findings describe the state at that time. The overall verdict and exposure results are in the [public repository audit](PUBLIC_REPOSITORY_FORENSIC_AUDIT.md); open findings and their priorities are in the [risk register](SECURITY_RISK_REGISTER.md), which is the only place the register is kept. Recommendations are proposals (Designed); none is implemented. Companion documents: [PR governance policy](PR_GOVERNANCE_POLICY.md), [contribution security standard](CONTRIBUTION_SECURITY_STANDARD.md), [release security policy](RELEASE_SECURITY_POLICY.md). Settings are tracked in [the GitHub settings checklist](../governance/GITHUB_SETTINGS_CHECKLIST.md), which stays the single source for settings and their verification status.
 
 Evidence labels: **[RAN]** a command executed during this audit; **[API]** read from the GitHub API during this audit; **[FILE]** read from a file in the repository; **[NV]** not verified.
 
@@ -26,7 +26,7 @@ The repository is not ready to accept external pull requests as a controlled pro
 - No branch protection and no ruleset on `main`; the branch reports `protected: false` [API]. No tag ruleset; no tags exist [API].
 - No required status checks, no required reviews, no code-owner enforcement. A direct push, force push or deletion of `main` by the owner is technically possible [API: no protection].
 - No `release` environment exists [API].
-- No workflow run result could be read: the runs API returned 0 runs during this audit [API]. The founder reported one passing and one failing run in the web interface; those are [NV]. No green CI result is established.
+- One CI run is verified green: workflow `CI` on `7b6c3be`, attempt 3 (lint, Ubuntu and macOS tests, minimum-supported-Rust test and `CI success` succeeded; `dco` skipped by design on a push) [API]. Attempts 1 and 2 of that run did not succeed; their cause was not read. Runs on `ec46235` ended in `startup_failure`, and runs on `27e2640` carried the annotation "account is locked due to a billing issue" [API, earlier reads]. The CI workflow has run only on `push`; it has never run for a pull request, so the `dco` and `Dependency review` jobs have never executed. `Security` and `CodeQL` runs for `7b6c3be` were reported as failed (jobs ended without executing steps, which matches the billing annotation seen earlier) and then disappeared from the API listing; their current state is [NV]. The workflow list showed `CI`, `Release` and `Security`; `codeql.yml` is on `main` but was not listed at the last read, cause unknown.
 - `cargo-audit`, `cargo-deny` and `actionlint` are not installed and were not run [RAN: not installed]. Free disk space was 2.4 GiB, so they were not installed.
 - Code scanning has no analysis; default setup is `not-configured` [API].
 - No SBOM, no signed-tag verification, no pinned toolchain for release builds.
@@ -42,17 +42,17 @@ The repository is not ready to accept external pull requests as a controlled pro
 
 ### Must be fixed before accepting external pull requests
 
-R-01, R-02, R-03 in the risk register (section 9): enforce a ruleset with required checks and code-owner review, obtain one verified green run on `main` first so the required check names are real, and keep workflow, script, policy and dependency files behind code-owner review.
+R-01, R-02, R-03, R-07, R-08, R-09 and R-23 in the [risk register](SECURITY_RISK_REGISTER.md): enforce a ruleset with required checks and code-owner review, confirm Security and CodeQL runs so the required check names are real, add semantic guards and the structured pull request template, and keep workflow, script, policy and dependency files behind code-owner review.
 
 ### Must be fixed before publishing official releases
 
-R-04 to R-09: the `release` environment with reviewers, a tag ruleset, a pinned toolchain and SBOM decision, executed advisory and license scans, a working code-scanning configuration, and a golden report and format-version test.
+R-04, R-05, R-06 and the P1 items above: the `release` environment with reviewers, a tag ruleset, a pinned toolchain and SBOM decision, executed advisory and license scans, a working code-scanning configuration, and a golden report and format-version test.
 
 ## 2. Method and limits
 
 Read every workflow, `dependabot.yml`, `deny.toml`, `CODEOWNERS` and `scripts/check-dco.sh`. Read repository settings through the GitHub API as the repository owner. Ran the Rust commands locally on macOS x86_64 with the stable toolchain. Queried the OSV vulnerability database for all 77 external crates in `Cargo.lock`: 77 queried, 0 with advisories [RAN, 2026-12-02]. This is not `cargo audit`; it uses a different tool and database aggregation. An approximate license check over `cargo metadata` found no license outside the `deny.toml` allowlist [RAN]; this is not `cargo deny`.
 
-Not inspectable with the available token: webhooks (missing scope `admin:repo_hook`), billing, two-factor status, the web interface's Actions history. Not run: any workflow on GitHub (no result readable), the Linux build, the minimum-supported-Rust job, coverage measurement, fuzzing. No coverage figure is claimed.
+Not inspectable with the available token: webhooks (missing scope `admin:repo_hook`), billing, two-factor status, the web interface's Actions history. Not run by this audit: coverage measurement, fuzzing. Workflow results were read from the API, not reproduced locally; the Linux build and the minimum-supported-Rust job are verified only through the CI run named above. No coverage figure is claimed.
 
 ## 3. Workflow inventory [FILE]
 
@@ -69,6 +69,18 @@ Observations:
 - Code from a pull request runs on GitHub-hosted runners (`cargo build`, `cargo test`, build scripts, procedural macros). The blast radius is an ephemeral runner with a read-only token and no secrets. Self-hosted runners MUST NOT be attached to this public repository.
 - A pull request runs the workflow files from its own merge commit. A pull request can therefore modify `ci.yml`, `security.yml`, `deny.toml` or `scripts/check-dco.sh` to weaken its own checks. Required status check names alone do not prevent this; code-owner review of those paths does. This is risk R-03.
 - `release.yml` can only be triggered by someone able to push a tag. Today that is the owner alone because no one else has write access; no tag ruleset enforces it.
+
+### 3.1 Workflow-by-workflow findings [FILE]
+
+| Workflow | Purpose | Runner and installs | Commands | Artifacts | Failure behavior | Mandatory today | Risks (register ID) |
+|---|---|---|---|---|---|---|---|
+| `ci.yml` | Format, lint, docs, tests on Linux and macOS, minimum supported Rust, DCO | `ubuntu-latest`, `macos-latest`; `rustup toolchain install stable` or the declared minimum; no cache | `cargo fmt --all --check`; `cargo clippy --locked --all-targets -- -D warnings`; `cargo doc --locked --no-deps` with `RUSTDOCFLAGS=-D warnings`; `cargo build --locked --all-targets`; `cargo test --locked`; `scripts/check-dco.sh` | None | Job red; `CI success` fails unless every needed job is `success` or `skipped` | No (no ruleset) | R-03, R-10, R-11, R-19, R-21 |
+| `security.yml` | Advisory scan, license, source and ban policy, dependency review | `ubuntu-latest`; `cargo install --locked` of `cargo-audit` 0.23.0 and `cargo-deny` 0.22.2 compiled on every run | `cargo audit --deny warnings`; `cargo deny --locked check`; review action on pull requests | None | Job red | No | R-03, R-07, R-18; whether `cargo deny --locked` is an accepted flag is [NV] |
+| `codeql.yml` | Static analysis of Rust | `ubuntu-latest`; CodeQL `build-mode: none` | init and analyze | SARIF uploaded to GitHub code scanning | Job red | No | R-08, R-14 |
+| `release.yml` | Build, checksum, attest and draft a release for a version tag | `ubuntu-latest`, `macos-latest`; floating `stable` toolchain | tag and version check, `cargo test --locked`, `cargo build --release --locked`, `tar`, `shasum`, attestation, `gh release create --draft` | Per-OS archives (workflow artifacts), `SHA256SUMS`, attestations, draft release | No release is created | Not applicable | R-04, R-05, R-06, R-20 |
+| `dependabot.yml` (not a workflow) | Weekly Cargo and Actions update pull requests, limit 5, minor and patch grouped | GitHub-managed | n/a | Pull requests | n/a | n/a | Its pull requests are Class E changes |
+
+Checked across all four workflows: no `pull_request_target`; no `workflow_run`; no use of `github.event.*.title`, `body`, branch names or other contributor-controlled text inside `run:`; contributor-influenced values (`github.ref_name`, `needs.*.result`, step outputs) reach scripts only through `env:`; no secrets referenced (the repository has none); no `actions/cache` or other cache, so cache poisoning has no surface today; artifacts exist only in `release.yml`, are produced and consumed inside the same tag-triggered run, and are downloaded with a fixed name pattern. Credentials for publishing do not exist in the repository; the publishing job uses the job token and job-level write permissions only.
 
 ## 4. Governance findings [API unless stated]
 
@@ -107,8 +119,10 @@ Observations:
 | OSV query, 77 crates | 0 advisories | Not `cargo audit` |
 | License allowlist approximation | 0 violations | Not `cargo deny` |
 | `cargo audit`, `cargo deny`, `actionlint` | Not executed | Tools not installed |
+| GitHub CI workflow on `7b6c3be` | Passed (attempt 3) | Push event only; Linux, macOS and MSRV jobs succeeded [API]. Never run for a pull request |
+| GitHub Security and CodeQL workflows on `7b6c3be` | Not verified | Reported failed without executed steps, then not listed |
 | Coverage, fuzzing, mutation testing | Not executed | No tool installed; no figure claimed |
-| Linux build, MSRV 1.88 job | Not executed in this audit | MSRV was run on an earlier date; see the design note |
+| Linux build, MSRV 1.88 job | Passed in the GitHub CI run above | Not reproduced locally by this audit |
 
 ### Does a pull request check protect the semantics?
 
@@ -159,6 +173,39 @@ Keep the current four workflows and their trigger model. Changes, in order of va
 
 Not recommended: `pull_request_target`, self-hosted runners, secrets in pull request workflows, auto-merge, third-party merge bots.
 
+### 7.1 Additional quality gates evaluated
+
+| Gate | Threat or purpose | Recommendation | Mandatory? | False-positive risk |
+|---|---|---|---|---|
+| Markdown relative-link check | Broken links in public documents | A small script in `scripts/` run in CI (a one-off Python check found 0 broken links on 2026-12-02) | Yes | Low; relative links only, external URLs excluded |
+| Reason-code and error-code registry check | Documentation diverging from `ReasonCode` and `ErrorCode` | Script comparing enum names to `NAMING_CONVENTIONS.md` (a one-off check passed: 14 reason and 8 error codes) | Yes | Low |
+| Regression fixture coverage | An unreferenced or altered fixture | Extend the existing `every_fixture_is_covered_by_a_test` idea to `examples/finance/` and any new example directory | Yes | Low |
+| Example validation | README commands rot | CI step running the README example and asserting exit code 1 | Advisory first | Low |
+| Architecture boundary check | Core depending on the CLI, I/O, network, clock or randomness crates | `cargo tree -p meaningproof-core -e normal` must not list `meaningproof-cli`; `cargo-deny` `[bans] deny` entries for network, async runtime and time crates | Yes for the CLI-to-core direction; the deny list is advisory until reviewed | Low if the list stays short |
+| Duplicate dependency detection | Version duplication | `cargo-deny` `multiple-versions = "warn"` already set; today duplicates are `getrandom` versions in the dev-dependency chain | Advisory | Medium for transitive duplicates |
+| Unused dependency detection | Dead dependencies | `cargo-machete` or `cargo-udeps`: not installed, not evaluated here; the three core dependencies are all used by inspection | Advisory, optional | Medium (macro and feature usage) |
+| Naming convention checks | Naming drift | `rustc` and `clippy` already enforce Rust naming; directory and file names by review. A script is optional | Advisory | Medium |
+
+### 7.2 Security tooling evaluated
+
+| Tool | Threat addressed | Value here | Maintenance cost | False-positive risk | Recommendation |
+|---|---|---|---|---|---|
+| `cargo-audit` | Known vulnerable crates (RustSec) | High; small dependency set | Low; scheduled and on pull requests | Low | Mandatory |
+| `cargo-deny` | Licenses, banned crates, unknown sources, advisories | High; encodes the license allowlist | Low; allowlist updates | Low to medium | Mandatory |
+| Dependabot | Stale dependencies and actions | Medium; every update is a Class E review | Medium (pull request volume, limit 5) | Low | Advisory; already configured |
+| Dependency review action | New vulnerable or disallowed dependency in a pull request | Medium | Low | Low | Mandatory once verified on a pull request |
+| GitHub dependency graph | Prerequisite for the review action and alerts | Medium | None | None | Enable; state not verified |
+| Secret scanning and push protection | Credential commits | High | None | Low | Mandatory; enabled [API] |
+| CodeQL | Static defects | Low to medium for a small Rust core | Medium | Medium | Advisory until verified on `main` and on a fork pull request |
+| SBOM generation | Dependency inventory for consumers | Medium for releases | Low to medium | None | Advisory for alpha, recommended for official releases |
+| Artifact checksums | Download integrity | High | Low | None | Mandatory for releases |
+| Signed release tags | Tag authenticity | Medium | Low | None | Recommended; keys and revocation certificate first |
+| Build provenance attestation | Which workflow built a file | Medium | Low | None | Mandatory for releases; no SLSA claim |
+| Fuzzing (`cargo-fuzz`) | Parser defects | High for `json.rs` and `decimal.rs` | Medium | Low | P3; not installed |
+| Reproducible build test | Build integrity | Medium | Medium | Low | P3; no claim until run |
+
+No SLSA level is claimed or evaluated.
+
 ## 8. Current versus recommended posture
 
 | Area | Current | Recommended |
@@ -176,31 +223,7 @@ Not recommended: `pull_request_target`, self-hosted runners, secrets in pull req
 
 ## 9. Risk register
 
-Priorities: **P0** must be fixed before any external pull request is accepted; **P1** must be fixed before an official release; **P2** should be fixed soon; **P3** minor.
-
-| ID | Pri | Risk | Evidence | Plan step |
-|---|---|---|---|---|
-| R-01 | P0 | `main` is unprotected; reviews and checks cannot be enforced | API: no protection, no ruleset | S-02 |
-| R-02 | P0 | No verified green CI run; required check names would be guesses | API: 0 runs readable; founder-reported results [NV] | S-01 |
-| R-03 | P0 | A pull request can edit workflows, `deny.toml` or the DCO script to weaken its own checks | `pull_request` runs the PR's merge commit [FILE] | S-02, S-05 |
-| R-04 | P1 | `release` environment missing; approval gate would not exist | API: 0 environments | S-07 |
-| R-05 | P1 | No tag ruleset; release authority rests on the absence of other collaborators | API: no ruleset | S-07 |
-| R-06 | P1 | Release builds use floating `stable`; no SBOM; no reproducibility claim possible | [FILE] | S-08 |
-| R-07 | P1 | `cargo-audit`, `cargo-deny`, `actionlint` never executed | [RAN: not installed] | S-01 |
-| R-08 | P1 | Code scanning unverified; default setup not configured | API | S-06 |
-| R-09 | P1 | No pin of report bytes or format version; `NULL_NOT_ALLOWED` untested | [RAN grep] | S-04 |
-| R-10 | P2 | `CI success` treats `skipped` as success on pull requests | [FILE] | S-03 |
-| R-11 | P2 | DCO script judged by its own pull request | [FILE] | S-05 |
-| R-12 | P2 | Allowed actions "all"; pinning not enforced | API | S-09 |
-| R-13 | P2 | One maintainer: self-approval impossible, no continuity | API: 1 collaborator | S-02, governance decision |
-| R-14 | P2 | CodeQL job requests `security-events: write` on fork pull requests; behavior unverified | [FILE], [NV] | S-06 |
-| R-15 | P2 | Identity presence and quantity sign handling untested directly; no coverage or fuzzing | [FILE] | S-04 |
-| R-16 | P2 | Documentation-to-code consistency is manual | [RAN script, one-off] | S-04 |
-| R-17 | P3 | Merge commits allowed; branches not auto-deleted | API | S-02 |
-| R-18 | P3 | `cargo install` of audit tools compiles from source each run | [FILE] | S-03 |
-| R-19 | P3 | CI clippy omits `--all-features` (no features exist today) | [FILE] | S-03 |
-| R-20 | P3 | Tag glob `v1.2.3*` also matches `v1.2.3abc` | [FILE] | S-07 |
-| R-21 | P3 | Runner labels `*-latest` change over time | [FILE] | S-03 |
+The register lives in [SECURITY_RISK_REGISTER.md](SECURITY_RISK_REGISTER.md) with IDs R-01 to R-31 and decisions D-01 to D-05. It is not repeated here. Priorities use the implementation scale defined there (P0 immediate, P1 before external contributions at scale, P2 before an alpha release, P3 long-term).
 
 ## 10. Implementation plan (requires founder approval; nothing below is done)
 
@@ -216,5 +239,8 @@ Priorities: **P0** must be fixed before any external pull request is accepted; *
 | S-08 | Release reproducibility and SBOM | `rust-toolchain.toml` or `release.yml`; SBOM step in `release.yml` | Toolchain version recorded in the release; SBOM attached; checksums and attestation verify as described in the release policy |
 | S-09 | Actions allow-list | Settings > Actions > General (checklist item 7) | Only named actions run; an unpinned action in a test branch is rejected |
 | S-10 | Update documents | `docs/governance/GITHUB_SETTINGS_CHECKLIST.md`, `docs/architecture/SOURCE_OF_TRUTH_MAP.md`, `CHANGELOG.md` | Each completed step is recorded with the verification command and date; no setting is described as enabled without verification |
+| S-11 | Pull request and issue templates | `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/*.yml`; labels in Settings > Labels | Template asks every question listed in the [PR governance policy](PR_GOVERNANCE_POLICY.md#proposed-pull-request-template); Discussions link removed or Discussions enabled; labels used by templates exist |
+| S-12 | Public accuracy | `README.md` (CI statement), repository description and topics (Settings), `docs/ROADMAP.md`, `docs/validation/MVP_ACCEPTANCE_AND_PILOT.md`, `docs/validation/COMPETITIVE_MATRIX.md` | README matches the verified CI state; description does not claim a published protocol; founder-operational content handled per decision D-03; third-party statements reviewed for accuracy |
+| S-13 | Hygiene | `.gitattributes` (new), `crates/meaningproof-core/Cargo.toml` | Line endings normalized; duplicate `serde_json` entry removed with tests and `Cargo.lock` unchanged |
 
-Founder decisions needed: whether to appoint a second maintainer or accept the single-maintainer risk (R-13); the toolchain pinning approach (S-08); CodeQL mode (S-06).
+Founder decisions needed: D-01 to D-05 in the [risk register](SECURITY_RISK_REGISTER.md).

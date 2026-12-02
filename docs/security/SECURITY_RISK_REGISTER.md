@@ -1,0 +1,60 @@
+# Security and governance risk register
+
+Status: authoritative register of open findings, 2026-12-02. Findings come from the [public repository audit](PUBLIC_REPOSITORY_FORENSIC_AUDIT.md) and the [CI/CD audit](CI_CD_FORENSIC_AUDIT.md); the steps S-nn refer to the implementation plan in the CI/CD audit. Nothing in this register has been remediated. The audit documents do not restate this list.
+
+Priority scale (implementation order):
+
+- **P0** immediate: exposed secrets or private data, unrestricted `main`, unsafe privileged workflows, untrusted pull request access to secrets, critical CI bypass.
+- **P1** before accepting external contributions at scale: required checks, pull request governance, code owners, semantic regression gates, dependency security, workflow security.
+- **P2** before a formal alpha release: contribution documentation, advanced security automation, release integrity, SBOM and provenance, architecture enforcement, accuracy of public statements.
+- **P3** long-term maturity: fuzzing, cross-platform breadth, extended conformance, independent review, minor hygiene.
+
+Evidence labels: [RAN] command executed in this audit; [API] GitHub API read in this audit; [FILE] repository file; [NV] not verified.
+
+Exploitability today is stated separately because only one collaborator (the founder) has write access [API]; most P0 and P1 items are not exploitable by an outsider now and become so as soon as another collaborator is added or a ruleset is expected to protect `main`.
+
+## Register
+
+| ID | Pri | Finding | Evidence | Risk if left unresolved | Plan |
+|---|---|---|---|---|---|
+| R-01 | P0 | `main` has no branch protection and no ruleset; direct push, force push and deletion are not restricted by configuration | [API] `protected: false`, rulesets `[]` | Owner mistake or account compromise can rewrite or delete history and release source without review. No outsider can exploit it today. | S-02 |
+| R-02 | P1 | No required status checks; only the CI workflow has a verified green run (7b6c3be, third attempt). Security and CodeQL results were not readable at the end of the audit | [API] | Required check names cannot be fixed safely until Security and CodeQL runs are confirmed | S-01, S-02 |
+| R-03 | P1 | A pull request runs the workflow files, `deny.toml` and `scripts/check-dco.sh` from its own merge commit and can weaken its own checks | [FILE] | A passing check proves little for a pull request that edits the checks; relies on code-owner review that is not yet enforced | S-02, S-05 |
+| R-07 | P1 | `cargo-audit`, `cargo-deny` and `actionlint` have never run to a verified result; locally not installed | [RAN] | Known-vulnerable or disallowed dependencies, or a workflow error, could go unnoticed | S-01 |
+| R-08 | P1 | Code scanning has no analysis; default setup `not-configured`; `codeql.yml` exists on `main` but the workflow was not listed by GitHub at the last read | [API] | No static analysis result; unexplained workflow registration state | S-06 |
+| R-09 | P1 | No test pins the format constants (`CONTRACT_FORMAT`, `CONTRACT_VERSION`, `REPORT_FORMAT`, `REPORT_VERSION`) or exact report bytes; `NULL_NOT_ALLOWED` is never asserted | [FILE], [RAN] grep | A silent change to a format version, field order or reason code would pass CI | S-04 |
+| R-23 | P1 | Pull request template lacks required declarations: affected components, protocol and semantic impact, dependencies, regression risks, security and architecture impact, backward compatibility | [FILE] | Reviewers receive no structured evidence for risky changes | S-11 |
+| R-04 | P2 | `environment: release` is referenced but the environment does not exist, so the approval pause would not occur | [API] 0 environments | A release job could run without a reviewer gate | S-07 |
+| R-05 | P2 | No tag ruleset; only the founder can push tags because no one else has write access | [API] | Adding a collaborator later would silently grant release triggering | S-07 |
+| R-06 | P2 | Release builds use floating `stable`; no SBOM; no reproducibility test | [FILE] | Release binaries cannot be reproduced or inventoried | S-08 |
+| R-10 | P2 | `CI success` treats `skipped` as success on pull requests | [FILE] | A skipped required job would not fail the aggregate | S-03 |
+| R-11 | P2 | DCO script is judged by the pull request's own copy | [FILE] | DCO check can be altered by the pull request it checks | S-05 |
+| R-12 | P2 | Allowed actions "all"; SHA pinning not enforced by settings | [API] | A new unpinned or unreviewed action could be added in a pull request and run | S-09 |
+| R-13 | P2 | One maintainer holds every role; self-approval impossible; no continuity | [API] 1 collaborator | Review cannot be independent; founder unavailability stops integration | S-02, decision D-02 |
+| R-14 | P2 | CodeQL job requests `security-events: write` on fork pull requests; behavior unverified | [FILE], [NV] | A required check could fail for fork contributors for permission reasons | S-06 |
+| R-15 | P2 | Identity presence and quantity sign handling are tested only indirectly; no coverage measurement | [FILE] | Regressions in those paths may go undetected; no coverage figure exists | S-04 |
+| R-16 | P2 | Documentation-to-code consistency is manual (reason codes documented in one place only) | [RAN] one-off script | Documents and code can diverge unnoticed | S-04 |
+| R-24 | P2 | Issue template config links to Discussions, which is disabled, and says it is enabled; templates apply labels `needs-triage`, `protocol`, `test-case` that do not exist | [FILE], [API] | Broken contact route; triage labels silently missing | S-11 |
+| R-25 | P2 | Public roadmap and validation documents expose founder operational plans: interview targets, pilot search, and stop/pivot thresholds | [FILE] `docs/ROADMAP.md`, `docs/validation/MVP_ACCEPTANCE_AND_PILOT.md` | Internal go/no-go criteria are public and can be misread as commitments; earlier policy asked for a separate internal plan | S-12, decision D-03 |
+| R-26 | P2 | `COMPETITIVE_MATRIX.md` names third-party projects, several assessed by partial documentation reading | [FILE] | Possible mischaracterization of other projects | S-12 |
+| R-27 | P2 | Repository description says "Open protocol and reference implementation"; no protocol specification exists; no topics | [API] | Overstates maturity relative to README and policy | S-12 |
+| R-17 | P3 | Merge commits allowed; branches not deleted after merge | [API] | Non-linear history, stale branches | S-02 |
+| R-18 | P3 | Audit tools are compiled with `cargo install` on every run | [FILE] | Slow runs; extra crates.io fetch per run | S-03 |
+| R-19 | P3 | CI clippy omits `--all-features` (no features exist) | [FILE] | Becomes a gap when a feature is added | S-03 |
+| R-20 | P3 | Tag glob `v1.2.3*` also matches `v1.2.3abc` | [FILE] | Odd tags start the release workflow (owner-only) | S-07 |
+| R-21 | P3 | `*-latest` runner labels change over time | [FILE] | Build environment drift | S-03 |
+| R-22 | P3 | No fuzzing, no extended conformance suite, no independent review of rule semantics or security | [RAN], [FILE] | Parser and semantic defects may remain; all expected results share one author | later |
+| R-28 | P3 | No `.gitattributes` | [FILE] | Line-ending and diff-attribute drift; none present today (0 CRLF files) | S-13 |
+| R-29 | P3 | `serde_json` listed in both `[dependencies]` and `[dev-dependencies]` of the core crate | [FILE] | Redundant entry | S-13 |
+| R-30 | P3 | Commit metadata publishes `founder@dhuniworldwide.com` permanently in history | [RAN] | Accepted by the founder on 2026-12-02; spam or contact exposure | none |
+| R-31 | P3 | History scan used patterns, not a dedicated scanner (no gitleaks or trufflehog installed); GitHub secret scanning is enabled with 0 alerts | [RAN], [API] | A secret format not covered by the patterns could be missed | S-01 |
+
+## Founder decisions required
+
+| ID | Decision | Options |
+|---|---|---|
+| D-01 | Commit and pull request title convention | Keep `<Action> <subject>` from `CONTRIBUTING.md` and record the change category as a label or checklist item (recommended: squash merge makes the pull request title the commit message), or adopt Conventional Commit prefixes (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `security`, `build`, `ci`, `chore`) by a Class G change |
+| D-02 | Single-maintainer model | Accept and document (current), or appoint a second maintainer for independent review |
+| D-03 | Public operational content | Keep `MVP_ACCEPTANCE_AND_PILOT.md` and the roadmap validation list public, or move founder-operational parts to a private location and keep a technical roadmap |
+| D-04 | CodeQL mode | Advanced workflow (current file) or GitHub default setup, not both |
+| D-05 | Toolchain pinning for releases | `rust-toolchain.toml` or explicit version in `release.yml` |
