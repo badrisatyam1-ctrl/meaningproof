@@ -22,14 +22,14 @@ One authoritative document per topic. Link to it; do not duplicate its content. 
 | Changelog | `CHANGELOG.md` | Each crate does not have its own (workspace CHANGELOG used) |
 | Release policy and process | `docs/RELEASE_POLICY.md` | Linked from VERSIONING |
 | Governance and authority | `GOVERNANCE.md` | README (summary); `docs/GOVERNANCE.md` covers internal rules |
-| Repository-level rules | `docs/GOVERNANCE.md` | Referenced by GOVERNANCE.md |
+| Repository-level rules, including current visibility and release authorization | `docs/GOVERNANCE.md` | Other documents link to it; none restate the visibility |
 | Contributing workflow | `CONTRIBUTING.md` | COMMUNITY_GUIDE (reference only) |
 | Community participation areas | `docs/community/COMMUNITY_GUIDE.md` | CONTRIBUTING (reference) |
 | Public testing program | `docs/community/TESTING_PROGRAM.md` | CONTRIBUTING (reference) |
 | Security policy | `SECURITY.md` | Linked from README, CONTRIBUTING |
 | Code of conduct | `CODE_OF_CONDUCT.md` | Linked from CONTRIBUTING, GOVERNANCE |
 | License | `LICENSE` | Linked from README |
-| GitHub settings (manual) | `docs/governance/GITHUB_SETTINGS_CHECKLIST.md` | GOVERNANCE.md references it |
+| GitHub settings and their verification status | `docs/governance/GITHUB_SETTINGS_CHECKLIST.md` | GOVERNANCE.md references it; other documents do not restate which settings are enabled |
 | Draft release notes | `docs/releases/DRAFT-public-alpha.md` | Internal only until publication |
 
 ## Documents classified by publication category

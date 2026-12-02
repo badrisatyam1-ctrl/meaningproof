@@ -2,7 +2,7 @@
 
 ## Authorization
 
-No tag, public release, package publication or change of repository visibility occurs without explicit authorization from the repository owner. The repository is currently private.
+No tag, public release, package publication or change of repository visibility occurs without explicit authorization from the repository owner. Repository visibility is recorded in [GOVERNANCE.md](GOVERNANCE.md); no release, tag or package exists.
 
 ## Release-readiness checklist
 

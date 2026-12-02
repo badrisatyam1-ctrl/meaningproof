@@ -22,7 +22,7 @@ The following require explicit authorization from the repository owner:
 
 - Creating tags or releases.
 - Publishing packages, specifications or other artefacts.
-- Changing repository visibility. The repository is currently private.
+- Changing repository visibility. Current state: public since 2026-12-02, made public with the owner's explicit authorization. This is the only document that states the visibility; others link here. Any further change needs new authorization.
 - Any other external publication.
 
 The release checklist is in [RELEASE_POLICY.md](RELEASE_POLICY.md).

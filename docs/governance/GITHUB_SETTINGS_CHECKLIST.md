@@ -1,8 +1,8 @@
 # GitHub settings checklist
 
-Files in the repository do not enable these controls. Each item is a manual setting for the repository owner. Record the date and the person who verified each item in an issue or pull request. Status of every item below at the time of writing: **not verified as enabled**.
+Files in the repository do not enable these controls. Each item is a manual setting for the repository owner. Record the date and the person who verified each item in an issue or pull request. Status at the time of writing: **not verified as enabled**, except the items listed under "Verified on 2026-12-02" below.
 
-Plan dependency: as of 2026-12-02 the repository is private on a personal account and GitHub reports that rulesets require GitHub Pro or a public repository. Branch protection and rulesets therefore cannot be enforced while the repository is private on the free plan. Configure them immediately after the visibility change (or before it, on a paid plan).
+Plan dependency: while the repository was private on a free personal account, GitHub reported that rulesets require GitHub Pro or a public repository (visibility: see [GOVERNANCE.md](../GOVERNANCE.md)). Rulesets and branch protection can now be configured. They are not configured yet (items 4 to 6, 10 and 18 are open). Required check names must be taken from a workflow run that has actually executed, so configure item 4 after the first CI run.
 
 | # | Setting | Recommended value | Why | Verify |
 |---|---|---|---|---|
@@ -26,6 +26,15 @@ Plan dependency: as of 2026-12-02 the repository is private on a personal accoun
 | 18 | Protected release reviewers | Owner only | No contributor can publish | Environment settings |
 
 CODEOWNERS (`.github/CODEOWNERS`) requests review automatically; it becomes mandatory only with item 4.
+
+## Verified on 2026-12-02 (GitHub API reads)
+
+- Item 8: default workflow token permission is read-only; Actions cannot approve pull requests.
+- Item 9: approval required for all external contributors.
+- Item 11: private vulnerability reporting enabled.
+- Item 12: secret scanning and push protection enabled.
+
+Not verified: every other item, including Dependabot security updates (reported as disabled) and code scanning. No workflow has run successfully yet.
 
 ## Emergency path
 
