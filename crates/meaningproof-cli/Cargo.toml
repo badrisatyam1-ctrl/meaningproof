@@ -1,0 +1,21 @@
+[package]
+name = "meaningproof-cli"
+description = "Command-line adapter for the MeaningProof verification core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "meaningproof"
+path = "src/main.rs"
+
+[dependencies]
+meaningproof-core = { path = "../meaningproof-core" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde_json = "1.0.154"

@@ -1,0 +1,26 @@
+{
+  "format": "meaningproof.semantic-contract",
+  "version": "0.1.0",
+  "id": "example.supply-chain.erp-to-pim-product",
+  "rules": [
+    { "kind": "identity", "id": "sku-preserved", "source": "/sku", "target": "/product_id" },
+    { "kind": "identity", "id": "gtin-preserved", "source": "/gtin", "target": "/gtin" },
+    {
+      "kind": "quantity", "id": "net-weight", "factor": "1000",
+      "source": { "value": "/net_weight", "unit": "/net_weight_unit", "expected_unit": "kg" },
+      "target": { "value": "/net_weight_g", "unit": "/net_weight_unit", "expected_unit": "g" }
+    },
+    {
+      "kind": "quantity", "id": "gross-weight", "factor": "1000",
+      "source": { "value": "/gross_weight", "unit": "/gross_weight_unit", "expected_unit": "kg" },
+      "target": { "value": "/gross_weight_g", "unit": "/gross_weight_unit", "expected_unit": "g" }
+    },
+    {
+      "kind": "quantity", "id": "width", "factor": "0.1",
+      "source": { "value": "/width", "unit": "/width_unit", "expected_unit": "mm" },
+      "target": { "value": "/width_cm", "unit": "/width_unit", "expected_unit": "cm" }
+    },
+    { "kind": "identity", "id": "units-per-case", "source": "/units_per_case", "target": "/case_quantity" },
+    { "kind": "identity", "id": "category-code", "source": "/category_code", "target": "/category_code" }
+  ]
+}

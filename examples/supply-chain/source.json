@@ -1,0 +1,12 @@
+{
+  "sku": "ACME-1001",
+  "gtin": "09506000134352",
+  "net_weight": "2.5",
+  "net_weight_unit": "kg",
+  "gross_weight": "2.75",
+  "gross_weight_unit": "kg",
+  "width": "120",
+  "width_unit": "mm",
+  "units_per_case": 12,
+  "category_code": "10000451"
+}

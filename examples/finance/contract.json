@@ -1,0 +1,14 @@
+{
+  "format": "meaningproof.semantic-contract",
+  "version": "0.1.0",
+  "id": "example.finance.payment-minor-to-decimal",
+  "rules": [
+    { "kind": "identity", "id": "transaction-id", "source": "/id", "target": "/id" },
+    {
+      "kind": "monetary",
+      "id": "payment-amount",
+      "source": { "amount": "/amount_cents", "currency": "/currency", "representation": { "type": "minor_units", "exponent": 2 } },
+      "target": { "amount": "/amount", "currency": "/currency", "representation": { "type": "decimal" } }
+    }
+  ]
+}

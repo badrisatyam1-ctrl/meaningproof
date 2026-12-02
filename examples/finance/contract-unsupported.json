@@ -1,0 +1,9 @@
+{
+  "format": "meaningproof.semantic-contract",
+  "version": "0.1.0",
+  "id": "example.finance.with-currency-conversion",
+  "rules": [
+    { "kind": "identity", "id": "transaction-id", "source": "/id", "target": "/id" },
+    { "kind": "currency_conversion", "id": "to-reporting-currency" }
+  ]
+}
