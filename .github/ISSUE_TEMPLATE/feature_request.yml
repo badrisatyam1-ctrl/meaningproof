@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a change to the tool, tests or documentation
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe a concrete situation where the tool falls short. Prefer a real or realistic transformation over a general wish.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and existing tools
+      description: What did you try (SQL, dbt tests, existing contracts, other tools) and why was it insufficient?
+  - type: dropdown
+    id: affects
+    attributes:
+      label: Does this change the meaning of verification results or the contract or report format?
+      options:
+        - "No"
+        - "Yes (a protocol proposal is required)"
+        - "Not sure"
+    validations:
+      required: true

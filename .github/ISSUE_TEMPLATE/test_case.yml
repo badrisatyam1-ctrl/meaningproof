@@ -1,0 +1,48 @@
+name: Test case submission
+description: Submit a transformation example for the public testing program
+labels: ["test-case", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read docs/community/TESTING_PROGRAM.md first. Submit only synthetic or fully sanitized data you are authorized to share. Do not include customer data, personal data, secrets or confidential business information.
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Origin of the case
+      options:
+        - Synthetic (invented by me)
+        - Derived from a real incident, fully sanitized, and I am authorized to share it
+        - Derived from a public specification or dataset (link below)
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Valid permitted transformation
+        - Semantic violation
+        - Product identity mismatch
+        - Quantity or unit conversion
+        - Missing or null information
+        - Precision or rounding
+        - Unsupported semantics
+        - Adversarial or malformed input
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Case
+      description: Contract, source and target as JSON, expected headline outcome, expected per-rule outcomes, and the rule or written reason that justifies the expectation.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: attest
+    attributes:
+      label: Data statement
+      options:
+        - label: This submission contains no personal data, secrets or confidential information, and I may license it under Apache-2.0.
+          required: true

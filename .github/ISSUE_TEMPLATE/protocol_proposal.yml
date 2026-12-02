@@ -1,0 +1,40 @@
+name: Protocol or research proposal
+description: Propose a change to rule semantics, the contract or report format, or a research direction
+labels: ["protocol", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Changes to normative behavior are accepted only after review by the maintainer. A proposal is a discussion document; opening it does not change the specification.
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation and evidence
+      description: Incident, standard, paper or example that motivates the change. Mark each statement as fact, assumption or hypothesis.
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Precise proposal
+      description: Inputs, outputs, validation rules, error behavior and the effect on existing outcomes and exit codes.
+    validations:
+      required: true
+  - type: textarea
+    id: standards
+    attributes:
+      label: Existing standards considered
+      description: For example RFC 8785, RFC 8949, UCUM, ISO 4217, GS1 specifications. Do not claim conformance.
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test cases
+      description: Valid, violating, unsupported and malformed examples with expected outcomes derived from your definition.
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: Compatibility, security and privacy implications
+    validations:
+      required: true

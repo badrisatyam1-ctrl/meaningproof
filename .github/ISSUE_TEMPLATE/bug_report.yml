@@ -1,0 +1,38 @@
+name: Bug report
+description: The verifier produced a wrong, unstable or confusing result
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste real customer data, personal data or secrets. Use synthetic or sanitized values.
+        Security problems go through the private security advisory form, not here.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and the rule it follows
+      description: Which written rule (see docs/design and docs/validation) supports your expectation?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Headline outcome, exit code and the relevant rule results.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Contract, source and target documents (sanitized) and the exact command.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and platform
+      description: Output of `meaningproof --version` is not available yet; give the commit hash, OS and `rustc --version`.
+    validations:
+      required: true

@@ -1,0 +1,30 @@
+# Code owners are requested for review automatically. Mandatory approval only
+# applies when a branch ruleset or protection rule enables "Require review from
+# Code Owners" (see docs/governance/GITHUB_SETTINGS_CHECKLIST.md).
+# GitHub supports only usernames and teams here. The project founder is the
+# sole owner today; add maintainers by username when they are appointed.
+
+*                                   @sachinkpal
+
+# Verification logic and report format
+/crates/                            @sachinkpal
+/examples/                          @sachinkpal
+
+# Protocol-level definitions (contract and report formats, schemas, test vectors)
+/docs/design/                       @sachinkpal
+/protocol/                          @sachinkpal
+/conformance/                       @sachinkpal
+
+# Governance, security, release and automation
+/GOVERNANCE.md                      @sachinkpal
+/SECURITY.md                        @sachinkpal
+/CODE_OF_CONDUCT.md                 @sachinkpal
+/LICENSE                            @sachinkpal
+/VERSIONING.md                      @sachinkpal
+/docs/governance/                   @sachinkpal
+/docs/RELEASE_POLICY.md             @sachinkpal
+/.github/                           @sachinkpal
+/scripts/                           @sachinkpal
+/deny.toml                          @sachinkpal
+/Cargo.toml                         @sachinkpal
+/Cargo.lock                         @sachinkpal
