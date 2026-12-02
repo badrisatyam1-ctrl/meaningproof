@@ -56,6 +56,7 @@ Current limits include: one record pair per run, JSON input only, contract-decla
 - [Roadmap](docs/ROADMAP.md) and [changelog](CHANGELOG.md)
 - [Public testing program](docs/community/TESTING_PROGRAM.md) and [community guide](docs/community/COMMUNITY_GUIDE.md)
 - [Contributing](CONTRIBUTING.md), [governance](GOVERNANCE.md), [code of conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md)
+- Security audit and pull request controls: [CI/CD audit](docs/security/CI_CD_FORENSIC_AUDIT.md), [PR governance](docs/security/PR_GOVERNANCE_POLICY.md), [contribution security](docs/security/CONTRIBUTION_SECURITY_STANDARD.md), [release security](docs/security/RELEASE_SECURITY_POLICY.md)
 - [Versioning](VERSIONING.md) and [release policy](docs/RELEASE_POLICY.md)
 
 ## Project principles

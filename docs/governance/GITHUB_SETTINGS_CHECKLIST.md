@@ -33,8 +33,10 @@ CODEOWNERS (`.github/CODEOWNERS`) requests review automatically; it becomes mand
 - Item 9: approval required for all external contributors.
 - Item 11: private vulnerability reporting enabled.
 - Item 12: secret scanning and push protection enabled.
+- Item 13: Dependabot security updates enabled (dependency graph and alerts: not verified, the token lacks a required scope).
+- Items 4 to 7, 10, 14, 16, 18: confirmed not configured (no ruleset, no branch protection, 0 tags, 0 environments, allowed actions "all", code scanning default setup not configured, merge commits allowed). See [the audit](../security/CI_CD_FORENSIC_AUDIT.md).
 
-Not verified: every other item, including Dependabot security updates (reported as disabled) and code scanning. No workflow has run successfully yet.
+Not verified: the other items. No workflow run result could be read through the API on 2026-12-02.
 
 ## Emergency path
 

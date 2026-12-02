@@ -43,6 +43,8 @@ Contributions are licensed under the Apache License 2.0. Contributors keep their
 - Keep dependencies minimal. A new dependency needs a stated reason, a license and advisory check, and a lockfile update.
 - Be precise about status: Implemented, Experimental, Designed, Planned, Unsupported.
 
+Pull request classes, approvals and security requirements for contributors and reviewers: [docs/security/PR_GOVERNANCE_POLICY.md](docs/security/PR_GOVERNANCE_POLICY.md) and [docs/security/CONTRIBUTION_SECURITY_STANDARD.md](docs/security/CONTRIBUTION_SECURITY_STANDARD.md).
+
 Vulnerabilities go through the private process in [SECURITY.md](SECURITY.md), not through issues.
 
 ## Commit messages

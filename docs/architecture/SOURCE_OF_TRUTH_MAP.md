@@ -26,7 +26,11 @@ One authoritative document per topic. Link to it; do not duplicate its content. 
 | Contributing workflow | `CONTRIBUTING.md` | COMMUNITY_GUIDE (reference only) |
 | Community participation areas | `docs/community/COMMUNITY_GUIDE.md` | CONTRIBUTING (reference) |
 | Public testing program | `docs/community/TESTING_PROGRAM.md` | CONTRIBUTING (reference) |
-| Security policy | `SECURITY.md` | Linked from README, CONTRIBUTING |
+| Security policy (vulnerability reporting) | `SECURITY.md` | Linked from README, CONTRIBUTING |
+| CI/CD and repository security audit, risk register, implementation plan | `docs/security/CI_CD_FORENSIC_AUDIT.md` | Other documents link to it; none restate findings |
+| Pull request classes, approval matrix, required checks | `docs/security/PR_GOVERNANCE_POLICY.md` | CONTRIBUTING covers workflow and sign-off only |
+| Contributor and reviewer security requirements | `docs/security/CONTRIBUTION_SECURITY_STANDARD.md` | CONTRIBUTING links to it |
+| Release security controls and incident response | `docs/security/RELEASE_SECURITY_POLICY.md` | `docs/RELEASE_POLICY.md` keeps the checklist and consumer verification |
 | Code of conduct | `CODE_OF_CONDUCT.md` | Linked from CONTRIBUTING, GOVERNANCE |
 | License | `LICENSE` | Linked from README |
 | GitHub settings and their verification status | `docs/governance/GITHUB_SETTINGS_CHECKLIST.md` | GOVERNANCE.md references it; other documents do not restate which settings are enabled |

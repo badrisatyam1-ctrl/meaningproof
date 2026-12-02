@@ -36,7 +36,7 @@ This is the single authoritative record of every technology decision. Update it 
 | `codeql.yml` | Push, PR, weekly | CodeQL rust | Written; not yet run on GitHub |
 | `release.yml` | Tag `v*` | version-check, test, build (linux, macos), attest, draft-release | Written; not yet run on GitHub |
 
-GITHUB_TOKEN permissions: read-only by default (a repository setting, not enforced until the repo is configured).
+Workflow token permissions and other repository settings: see [the settings checklist](../governance/GITHUB_SETTINGS_CHECKLIST.md) and the [CI/CD audit](../security/CI_CD_FORENSIC_AUDIT.md).
 
 ## Data and wire formats
 
