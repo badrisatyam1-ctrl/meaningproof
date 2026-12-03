@@ -34,7 +34,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - Tests: `decimal_boundaries.rs` (decimal model and exact products, with a property test against independent exact arithmetic), `strict_contract.rs`, `stages.rs`, `nesting.rs`, `rounding_and_exponent.rs` (ties for both modes with positive and negative values, scale 0 to 28 and 29, minor-unit exponent 0 to 18 and 19); the envelope paths of the default report are tested not to echo contract text.
 
 ### Added (Windows CI job)
-- `ci.yml`: an informational job `Test (windows-latest, stable)` that runs `cargo test --locked` with the default MSVC toolchain and the README quick start (in Git Bash) on a clean Windows runner. It is not part of `CI success` until it has passed on several runs.
+- `ci.yml`: an informational job `Test (windows-latest, stable)` that runs `cargo test --locked` with the default MSVC toolchain and the README quick start (in Git Bash) on a clean Windows runner. It is not part of `CI success` until it has passed on several runs. Its first run passed (125 tests on MSVC, and the quick start in Git Bash); the README and the Windows good first issue now say Windows is covered only by this informational job.
 
 ### Changed (Windows note)
 - README: a Windows note under "Try it" (the commands are for a POSIX shell; the MSVC toolchain needs the Visual Studio Build Tools; the GNU toolchain worked in one external run with all 125 tests passing; PowerShell changes untested by the maintainer). Windows remains outside CI. Source: a tester's report on Windows 11; not independently verified.
