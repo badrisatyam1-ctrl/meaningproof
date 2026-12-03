@@ -10,7 +10,7 @@ One authoritative document per topic. Link to it; do not duplicate its content. 
 | Technology stack and dependency register | `docs/architecture/TECHNOLOGY_STACK.md` | Anywhere else; always link here |
 | Naming conventions | `docs/architecture/NAMING_CONVENTIONS.md` | CONTRIBUTING (reference only); link here |
 | Architecture decision records | `docs/architecture/decisions/ADR-*.md` | Summarized in ARCHITECTURE_OVERVIEW; never duplicated |
-| Contract and report format specification | `docs/design/MVP_CONTRACT_AND_REPORT.md` | README (summary); link here |
+| Contract and report format specification, including the registry of reason and error codes | `docs/design/MVP_CONTRACT_AND_REPORT.md` | README (summary); naming conventions only define the spelling rule and link here |
 | Use-case taxonomy | `docs/research/USE_CASE_CATALOG.md` | SUPPLY_CHAIN_USE_CASE covers only SC domain in depth |
 | Supply-chain domain detail | `docs/validation/SUPPLY_CHAIN_USE_CASE.md` | Extends USE_CASE_CATALOG for SC domain |
 | Verification case catalogue | `docs/architecture/VERIFICATION_CASE_CATALOG.md` | Tests are the executable versions; this is the human-readable catalogue |
@@ -24,7 +24,17 @@ One authoritative document per topic. Link to it; do not duplicate its content. 
 | Governance and authority | `GOVERNANCE.md` | README (summary); `docs/GOVERNANCE.md` covers internal rules |
 | Repository-level rules, including current visibility and release authorization | `docs/GOVERNANCE.md` | Other documents link to it; none restate the visibility |
 | Contributing workflow | `CONTRIBUTING.md` | COMMUNITY_GUIDE (reference only) |
-| Community participation areas | `docs/community/COMMUNITY_GUIDE.md` | CONTRIBUTING (reference) |
+| Community overview, routes for requests and the label taxonomy | `docs/community/COMMUNITY_GUIDE.md` | CONTRIBUTING (reference) |
+| New-contributor path: setup, tests, first change, review | `docs/community/CONTRIBUTOR_JOURNEY.md` | CONTRIBUTING links to it; it does not restate the rules |
+| RFC format, steps and statuses | `docs/community/RFC_PROCESS.md` | GOVERNANCE.md keeps the decision rights |
+| Individual RFCs (proposals; status is inside each file) | `docs/rfcs/NNNN-title.md` | RFC 0001 (contract and report compatibility) is a Draft; the current behavior it describes is in the contract and report format document |
+| Release tag policy and what the release workflow verifies | `docs/RELEASE_POLICY.md`, enforced by `scripts/check-release-tag.sh` | Naming conventions only point to it |
+| Current verified state of security controls (status vocabulary, evidence) | `docs/security/SECURITY_RISK_REGISTER.md`, section Current control verification | The two audits are historical snapshots and link here |
+| Prepared first tasks | `docs/community/GOOD_FIRST_ISSUES.md` | GitHub issues, once published, link to it |
+| Verification challenges | `docs/community/VERIFICATION_CHALLENGES.md` | Fixtures are in `examples/challenges/`, tested by `challenges.rs` |
+| Contributor credit | `docs/community/CONTRIBUTOR_RECOGNITION.md` | |
+| Community plan and automation decisions | `docs/community/COMMUNITY_ROADMAP.md` | |
+| Community metrics and baseline | `docs/community/COMMUNITY_METRICS.md` | |
 | Public testing program | `docs/community/TESTING_PROGRAM.md` | CONTRIBUTING (reference) |
 | Security policy (vulnerability reporting) | `SECURITY.md` | Linked from README, CONTRIBUTING |
 | Public repository audit: exposure, public surface, overall status | `docs/security/PUBLIC_REPOSITORY_FORENSIC_AUDIT.md` | Other documents link to it; none restate findings |

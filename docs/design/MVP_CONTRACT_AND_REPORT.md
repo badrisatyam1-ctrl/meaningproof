@@ -57,7 +57,7 @@ Locations are JSON Pointers. A pointer that does not resolve means "absent"; an 
 |---|---|---|
 | `identity` | String or integer is byte-identical in source and target. No normalization. | Implemented |
 | `monetary` | Amount (minor units with declared exponent, or decimal) equals the target after the rounding policy; currency present in both, three uppercase ASCII letters, identical. No tolerance. | Implemented |
-| `quantity` | Declared unit labels match the data; `target = round(source * factor)` with a contract-supplied exact factor. | Implemented |
+| `quantity` | Declared unit labels match the data; `target = round(source * factor)` with a contract-supplied exact factor. The product is exact or the rule is an ERROR (`NUMERIC_OVERFLOW`); only the contract's rounding policy rounds. | Implemented |
 | `currency_conversion`, `relationship` | Reserved. Always INDETERMINATE. | Reserved, not implemented |
 
 Rounding: `none` (default, exact equality), `half_even` or `half_up` with a `scale`.
@@ -73,7 +73,47 @@ Presence (all kinds; `optional` and `nullable` default to false):
 
 ## Report
 
-Fields: `report_format`, `report_version`, `engine_version`, `contract` (id, version), `outcome`, `disclosure` (`redacted` or `full`), `summary` (counts per outcome), `error` (code, input, message, and `detail` in full disclosure; only for input-level errors), `results[]` (`rule_id`, `kind`, `outcome`, `code`, `message`, and in full disclosure `source_value`, `expected_target_value`, `target_value`, `detail`). Serialization order is fixed and the report contains no timestamps or host data, so equal inputs produce identical bytes. Reason codes are stable identifiers; messages are for people.
+Fields: `report_format`, `report_version`, `engine_version`, `contract` (id, version), `outcome`, `disclosure` (`redacted` or `full`), `summary` (counts per outcome), `error` (code, input, message, and `detail` in full disclosure; only for input-level errors), `results[]` (`rule_id`, `kind`, `outcome`, `code`, `message`, and in full disclosure `source_value`, `expected_target_value`, `target_value`, `detail`). Serialization order is fixed and the report contains no timestamps or host data, so equal inputs produce identical bytes. Reason codes and error codes are stable identifiers; messages are for people.
+
+### Reason codes
+
+Every rule result carries one reason code. This table is the registry; the spelling rules are in [naming conventions](../architecture/NAMING_CONVENTIONS.md), and the spellings are pinned by `crates/meaningproof-core/tests/report_format.rs`. Removing or renaming a code is a breaking change and needs a changelog entry.
+
+| Code | Outcome | Meaning |
+|---|---|---|
+| `OK` | PASS | The rule held, or an optional value is absent in both documents, or a nullable value is null in both. |
+| `VALUE_MISMATCH` | FAIL | The target value differs from the source (identity) or from the expected value (monetary, quantity). |
+| `SIGN_CHANGE` | FAIL | The target equals the expected value with its sign reversed. |
+| `CURRENCY_MISMATCH` | FAIL | The currency differs between source and target. |
+| `CURRENCY_MISSING` | FAIL | A currency is absent or null in the source or the target. |
+| `UNIT_MISMATCH` | FAIL | A unit label is missing, or differs from the unit the contract expects. |
+| `REQUIRED_VALUE_ABSENT` | FAIL | A required value is absent in both documents. |
+| `TARGET_VALUE_ABSENT` | FAIL | The value is present in the source and absent in the target. |
+| `TARGET_VALUE_UNEXPECTED` | FAIL | The value is absent in the source and present in the target. |
+| `NULL_MISMATCH` | FAIL | The value is null in one document and a value in the other. |
+| `NULL_NOT_ALLOWED` | FAIL | The value is null in both documents and the rule is not nullable. |
+| `MALFORMED_VALUE` | ERROR | A value cannot be used: wrong type, invalid decimal literal, more than 28 significant digits, or a currency that is not three uppercase ASCII letters. |
+| `NUMERIC_OVERFLOW` | ERROR | The exact product `source * factor` is outside the supported range or needs more than 28 decimal places once trailing zeros are dropped. The engine never rounds a product silently. |
+| `UNSUPPORTED_RULE` | INDETERMINATE | The rule kind is reserved and not implemented. Never PASS. |
+
+### Error codes
+
+An error code appears in the report's `error` member when verification stops before any rule runs. The headline outcome is then ERROR and `results` is empty. The `input` member names the document: `contract`, `source` or `target`.
+
+| Code | Meaning |
+|---|---|
+| `INPUT_TOO_LARGE` | The input exceeds the size limit. |
+| `INVALID_ENCODING` | The input is not valid UTF-8. |
+| `INVALID_JSON` | The input is not valid JSON (including trailing content). The message gives the line and column; the parser's explanation is in `detail`. |
+| `DUPLICATE_KEY` | An object contains the same key twice. |
+| `NESTING_TOO_DEEP` | The input exceeds the nesting limit. |
+| `UNSUPPORTED_NUMBER` | A JSON number is not an integer within the 64-bit range. |
+| `INVALID_CONTRACT` | The contract is structurally or semantically invalid. |
+| `UNSUPPORTED_CONTRACT_VERSION` | The contract version is not supported by this engine. |
+
+## Compatibility (version 0.1.0)
+
+The formats are unstable while the major version is 0: any change may be incompatible and is recorded in the changelog. Today the contract `version` must equal the engine's exactly (`UNSUPPORTED_CONTRACT_VERSION` otherwise), unknown members and unknown rule kinds are rejected, reserved rule kinds give INDETERMINATE, and the report has `report_version` with no negotiation. A proposed compatibility model for later versions is in [RFC 0001](../rfcs/0001-contract-and-report-compatibility.md) (Draft; not decided).
 
 ## Disclosure and privacy
 
@@ -82,8 +122,9 @@ Reports can contain business data, so the default is `redacted`. Library callers
 | Report content | Redacted (default) | Full |
 |---|---|---|
 | `source_value`, `expected_target_value`, `target_value` | omitted | included |
-| `detail` fields (unit labels or duplicate keys taken from the input) | omitted | included |
-| `message` | fixed text, contains no input-derived data | same |
+| `detail` fields (unit labels, duplicate keys, serde and contract explanations, input sizes: anything taken from or measured on an input) | omitted | included |
+| `message` | fixed text per cause; contains no input-derived text or values. The only variable parts are the line and column numbers of a JSON syntax error | same |
+| `error.code` and `error.input` | included | included |
 | rule ids, kinds, outcomes, reason codes, counts, contract id and version | included | included |
 | CLI stderr | file paths and usage messages only | same |
 
@@ -91,7 +132,7 @@ Limitations: reason codes and rule ids still disclose which attribute failed and
 
 ## Minimum supported Rust version
 
-1.88, declared in `Cargo.toml` as `rust-version`. Verified on 2026-12-02 by `cargo +1.88.0 test --locked` (55 tests passed) and by building with the stable toolchain. Rust 1.80, the previously declared value, fails: with the committed `Cargo.lock`, `toml_edit 0.25.21` (a build-time dependency) requires Cargo's `edition2024` feature, which Cargo 1.80 does not support. Dependency metadata states that the normal dependency tree needs at least 1.85; the test dependency `proptest 1.12.0` needs 1.88. Versions between 1.80 and 1.88 were not tested and are not claimed. No `rust-toolchain.toml` is used; developers choose their own toolchain at or above the minimum.
+1.88, declared in `Cargo.toml` as `rust-version`. Verified on 2026-12-02 by `cargo +1.88.0 test --locked` (55 tests passed at that time; the CI job for the minimum supported version runs the current suite) and by building with the stable toolchain. Rust 1.80, the previously declared value, fails: with the committed `Cargo.lock`, `toml_edit 0.25.21` (a build-time dependency) requires Cargo's `edition2024` feature, which Cargo 1.80 does not support. Dependency metadata states that the normal dependency tree needs at least 1.85; the test dependency `proptest 1.12.0` needs 1.88. Versions between 1.80 and 1.88 were not tested and are not claimed. No `rust-toolchain.toml` is used; developers choose their own toolchain at or above the minimum.
 
 ## Known limitations
 
