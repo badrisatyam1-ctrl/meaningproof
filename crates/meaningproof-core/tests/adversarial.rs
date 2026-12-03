@@ -190,7 +190,10 @@ fn contract_with_exactly_max_rules_is_accepted() {
         rules.join(",")
     );
     let report = verify(contract.as_bytes(), b"{}", b"{}", Limits::default());
-    assert_ne!(report.error.map(|e| e.code), Some(ErrorCode::InvalidContract));
+    assert_ne!(
+        report.error.map(|e| e.code),
+        Some(ErrorCode::InvalidContract)
+    );
 }
 
 #[test]
