@@ -180,6 +180,20 @@ fn contract_with_too_many_rules_is_rejected() {
 }
 
 #[test]
+fn contract_with_exactly_max_rules_is_accepted() {
+    let rule = r#"{"kind":"identity","id":"ID","source":"/a","target":"/a"}"#;
+    let rules: Vec<String> = (0..1000)
+        .map(|i| rule.replace("ID", &format!("r{i}")))
+        .collect();
+    let contract = format!(
+        r#"{{"format":"meaningproof.semantic-contract","version":"0.1.0","id":"a","rules":[{}]}}"#,
+        rules.join(",")
+    );
+    let report = verify(contract.as_bytes(), b"{}", b"{}", Limits::default());
+    assert_ne!(report.error.map(|e| e.code), Some(ErrorCode::InvalidContract));
+}
+
+#[test]
 fn pointers_cannot_escape_the_document() {
     // A syntactically valid pointer to a nonexistent path is simply absent, not an error.
     let c = r#"{"format":"meaningproof.semantic-contract","version":"0.1.0","id":"a","rules":[
