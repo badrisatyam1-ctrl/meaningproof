@@ -33,6 +33,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - `docs/specification/` (protocol specification draft with numbered requirements, gap resolution register, observed behavior classification, contract strictness review, traceability matrix), ADR-0006 (decimal semantics) and ADR-0007 (JSON input profile, proposed), `docs/standards/STANDARDS_REGISTER.md`, RFC 0002 (conformance framework, draft), `docs/design/CONFORMANCE_READINESS.md`, `docs/governance/SPECIFICATION_LICENSING_AND_REVIEW.md` (proposal; no license selected), community introduction pages and challenges C-004 to C-006. Drafts only; no document is normative until accepted.
 - Tests: `decimal_boundaries.rs` (decimal model and exact products, with a property test against independent exact arithmetic), `strict_contract.rs`, `stages.rs`, `nesting.rs`, `rounding_and_exponent.rs` (ties for both modes with positive and negative values, scale 0 to 28 and 29, minor-unit exponent 0 to 18 and 19); the envelope paths of the default report are tested not to echo contract text.
 
+### Added (Windows CI job)
+- `ci.yml`: an informational job `Test (windows-latest, stable)` that runs `cargo test --locked` with the default MSVC toolchain and the README quick start (in Git Bash) on a clean Windows runner. It is not part of `CI success` until it has passed on several runs.
+
 ### Changed (Windows note)
 - README: a Windows note under "Try it" (the commands are for a POSIX shell; the MSVC toolchain needs the Visual Studio Build Tools; the GNU toolchain worked in one external run with all 125 tests passing; PowerShell changes untested by the maintainer). Windows remains outside CI. Source: a tester's report on Windows 11; not independently verified.
 

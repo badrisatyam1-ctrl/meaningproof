@@ -61,6 +61,28 @@ jobs:
       - name: README quick start
         run: sh scripts/check-readme-quickstart.sh
 
+  # Informational for now: not part of CI success until it has passed on several runs.
+  # It runs the default (MSVC) toolchain of a clean Windows runner, the path an outside
+  # Windows user takes, and runs the README quick start in Git Bash. Line endings are
+  # kept as LF so that the shell script and the fixtures are read as on Linux.
+  test-windows:
+    name: Test (windows-latest, stable)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable toolchain
+        run: rustup toolchain install stable --profile minimal
+      - name: Test
+        run: cargo test --locked
+      - name: README quick start
+        shell: bash
+        run: sh scripts/check-readme-quickstart.sh
+
   # Not part of CI success: GitHub-hosted macOS runners were short on capacity and
   # cancelled jobs after about 15 minutes (docs/security/SECURITY_RISK_REGISTER.md,
   # R-32 and D-06). macOS is tested on every push to main, weekly and on demand.
