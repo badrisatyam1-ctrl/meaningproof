@@ -109,3 +109,21 @@ fn reports_are_byte_for_byte_deterministic() {
     let b = check("contract.json", "fail-sign.json").to_json();
     assert_eq!(a, b);
 }
+
+#[test]
+fn every_finance_target_fixture_is_covered() {
+    let dir = format!("{}/../../examples/finance/targets", env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    files.sort();
+    let mut covered = vec![
+        "error-duplicate-key.json", "error-float-amount.json", "fail-currency.json",
+        "fail-identity.json", "fail-missing-amount.json", "fail-missing-currency.json",
+        "fail-rounding.json", "fail-scaling.json", "fail-sign.json",
+        "pass-trailing-zero-omitted.json", "pass.json",
+    ];
+    covered.sort();
+    assert_eq!(files, covered);
+}
