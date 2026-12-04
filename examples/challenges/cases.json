@@ -1370,7 +1370,7 @@
       "limitation": "None."
     }
     ,{
-      "id":"CH-035",
+      "id": "CH-037",
       "theme":"quantity-conversion",
       "title":"Milligrams converted to grams",
       "files":{"contract":"quantity-mg/contract.json","source":"quantity-mg/source.json","target":"quantity-mg/targets/pass.json"},
@@ -1379,7 +1379,7 @@
       "reference_result":{"outcome":"PASS","rules":[{"rule_id":"mass","outcome":"PASS","code":"OK"}]},
       "limitation":"The factor is contract data; substance-dependent conversions are out of scope."
     },{
-      "id":"CH-036",
+      "id": "CH-038",
       "theme":"unit-label-and-scale",
       "title":"Milligram value with gram result mislabeled",
       "files":{"contract":"quantity-mg/contract.json","source":"quantity-mg/source.json","target":"quantity-mg/targets/fail.json"},
