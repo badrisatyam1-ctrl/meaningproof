@@ -1,5 +1,5 @@
 {
-  "sku": "ACME-1001",
+  "product_id": "ACME-1001",
   "gtin": "09506000134352.0",
   "net_weight_g": "2500",
   "net_weight_unit": "g",
