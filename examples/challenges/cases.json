@@ -1348,6 +1348,26 @@
         "rules": []
       },
       "limitation": "None."
+    },
+    {
+      "id": "CH-035",
+      "theme": "financial-scaling",
+      "title": "Zero-decimal currency keeps its minor unit value",
+      "files": {"contract":"finance-zero/contract.json","source":"finance-zero/source.json","target":"finance-zero/targets/pass.json"},
+      "question": "Does 80 JPY remain 80 when the currency exponent is zero?",
+      "expectation_basis": "JPY uses exponent 0, so no decimal scaling is applied.",
+      "reference_result": {"outcome":"PASS","rules":[{"rule_id":"payment-amount","outcome":"PASS","code":"OK"}]},
+      "limitation": "The exponent is declared by the contract; ISO 4217 is not consulted."
+    },
+    {
+      "id": "CH-036",
+      "theme": "financial-scaling",
+      "title": "Zero-decimal currency incorrectly scaled by 100",
+      "files": {"contract":"finance-zero/contract.json","source":"finance-zero/source.json","target":"finance-zero/targets/fail.json"},
+      "question": "Is 8000 JPY a faithful transformation of 80 minor units?",
+      "expectation_basis": "With exponent 0, 80 minor units equals 80, not 8000.",
+      "reference_result": {"outcome":"FAIL","rules":[{"rule_id":"payment-amount","outcome":"FAIL","code":"VALUE_MISMATCH"}]},
+      "limitation": "None."
     }
     ,{
       "id":"CH-035",
