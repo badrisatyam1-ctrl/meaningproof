@@ -1,0 +1,1 @@
+{"format":"meaningproof.semantic-contract","version":"0.1.0","id":"example.finance.jpy","rules":[{"kind":"monetary","id":"payment-amount","source":{"amount":"/amount_minor","currency":"/currency","representation":{"type":"minor_units","exponent":0}},"target":{"amount":"/amount","currency":"/currency","representation":{"type":"decimal"}}}]}
